@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Rainbow Color Friends 🌈</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red:    #E53935;
+    --orange: #FB8C00;
+    --yellow: #FDD835;
+    --green:  #43A047;
+    --blue:   #1E88E5;
+    --purple: #8E24AA;
+    --bg:     #e8f4fd;
+    --card-bg: #fff;
+    --radius: 24px;
+    --shadow: 0 4px 20px rgba(0,0,0,0.12);
+  }
+
+  html, body {
+    height: 100%;
+    font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  /* ── SCREENS ── */
+  .screen {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 24px;
+    transition: opacity 0.4s ease;
+    opacity: 1;
+  }
+  .screen.hidden { opacity: 0; pointer-events: none; }
+
+  /* ── START SCREEN ── */
+  #start-screen { background: linear-gradient(160deg, #b3e5fc 0%, #e8f5e9 100%); }
+
+  .start-rainbow {
+    font-size: clamp(60px, 18vw, 120px);
+    line-height: 1;
+    margin-bottom: 16px;
+    animation: float 3s ease-in-out infinite;
+  }
+
+  .title {
+    font-size: clamp(24px, 6vw, 42px);
+    font-weight: 900;
+    color: #333;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    font-size: clamp(15px, 3.5vw, 22px);
+    color: #555;
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .btn {
+    background: linear-gradient(135deg, #42a5f5, #1565c0);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    padding: 18px 52px;
+    font-size: clamp(18px, 4vw, 26px);
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(21,101,192,0.35);
+    transition: transform 0.12s, box-shadow 0.12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .btn:active { transform: scale(0.95); box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+
+  .btn.green-btn {
+    background: linear-gradient(135deg, #66bb6a, #2e7d32);
+    box-shadow: 0 6px 20px rgba(46,125,50,0.35);
+  }
+  .btn.orange-btn {
+    background: linear-gradient(135deg, #ffa726, #e65100);
+    box-shadow: 0 6px 20px rgba(230,81,0,0.35);
+  }
+
+  /* ── RAINBOW PROGRESS BAR ── */
+  .rainbow-bar {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+    max-width: 440px;
+    margin-bottom: 20px;
+  }
+  .rainbow-band {
+    flex: 1;
+    height: 22px;
+    border-radius: 11px;
+    background: #ccc;
+    transition: background 0.5s ease;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+  }
+  .rainbow-band.done { box-shadow: 0 2px 8px rgba(0,0,0,0.2); }
+  .rainbow-band.active { animation: pulse-band 1.2s ease-in-out infinite; }
+
+  @keyframes pulse-band {
+    0%, 100% { transform: scaleY(1); opacity: 1; }
+    50% { transform: scaleY(1.3); opacity: 0.8; }
+  }
+
+  /* ── GAME SCREEN ── */
+  #game-screen { background: linear-gradient(160deg, #b3e5fc 0%, #e8f5e9 100%); gap: 12px; }
+
+  .color-prompt-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .prompt-label {
+    font-size: clamp(14px, 3vw, 18px);
+    color: #555;
+    font-weight: 600;
+  }
+
+  .color-card {
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px 32px;
+    gap: 6px;
+    min-width: 180px;
+  }
+  .color-name {
+    font-size: clamp(26px, 7vw, 44px);
+    font-weight: 900;
+    color: #fff;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    letter-spacing: 1px;
+  }
+
+  /* ── OBJECT CHOICES ── */
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    justify-content: center;
+    width: 100%;
+    max-width: 600px;
+  }
+
+  .choice-card {
+    background: var(--card-bg);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    -webkit-tap-highlight-color: transparent;
+    border: 4px solid transparent;
+    min-width: 140px;
+    flex: 1 1 140px;
+    max-width: 180px;
+  }
+  .choice-card:active { transform: scale(0.93); }
+  .choice-card:hover { transform: scale(1.04); box-shadow: 0 8px 28px rgba(0,0,0,0.16); }
+
+  .choice-emoji { font-size: clamp(52px, 14vw, 80px); line-height: 1; margin-bottom: 8px; }
+  .choice-label {
+    font-size: clamp(14px, 3.5vw, 18px);
+    font-weight: 700;
+    color: #444;
+    text-align: center;
+  }
+
+  /* Feedback states */
+  .choice-card.correct {
+    border-color: #43A047;
+    animation: bounce-card 0.5s ease;
+  }
+  .choice-card.wrong {
+    animation: shake-card 0.4s ease;
+  }
+
+  @keyframes bounce-card {
+    0%   { transform: scale(1); }
+    30%  { transform: scale(1.18); }
+    60%  { transform: scale(0.96); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shake-card {
+    0%,100% { transform: translateX(0); }
+    20%     { transform: translateX(-10px); }
+    40%     { transform: translateX(10px); }
+    60%     { transform: translateX(-8px); }
+    80%     { transform: translateX(8px); }
+  }
+
+  /* ── FEEDBACK BANNER ── */
+  .feedback-banner {
+    border-radius: 16px;
+    padding: 12px 24px;
+    font-size: clamp(16px, 4vw, 22px);
+    font-weight: 700;
+    text-align: center;
+    color: #fff;
+    box-shadow: var(--shadow);
+    min-height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 500px;
+    transition: background 0.3s;
+  }
+
+  /* ── PARENT TIPS ── */
+  .parent-tip {
+    background: rgba(255,255,255,0.75);
+    border-left: 4px solid #1E88E5;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: clamp(12px, 2.8vw, 15px);
+    color: #1a237e;
+    width: 100%;
+    max-width: 500px;
+    line-height: 1.4;
+  }
+  .parent-tip strong { color: #0d47a1; }
+
+  /* ── NEXT BUTTON ── */
+  #next-btn {
+    display: none;
+    margin-top: 4px;
+  }
+  #next-btn.visible { display: flex; }
+
+  /* ── RECAP OVERLAY ── */
+  #recap-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.55);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 100;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  #recap-overlay.show { opacity: 1; pointer-events: all; }
+
+  .recap-card {
+    background: #fff;
+    border-radius: 32px;
+    padding: 32px 40px;
+    max-width: 380px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 12px 48px rgba(0,0,0,0.25);
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .recap-emoji { font-size: 64px; line-height: 1; }
+  .recap-title { font-size: 28px; font-weight: 900; }
+  .recap-vocab {
+    display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;
+    margin: 8px 0;
+  }
+  .recap-item { font-size: 32px; text-align: center; }
+  .recap-item span { font-size: 12px; display: block; color: #666; font-weight: 600; }
+  .recap-tip {
+    font-size: 14px; color: #1a237e;
+    background: #e3f2fd; border-radius: 8px; padding: 8px 14px;
+    line-height: 1.5;
+  }
+
+  /* ── FINAL SCREEN ── */
+  #final-screen { background: linear-gradient(160deg, #fffde7 0%, #e8f5e9 60%, #e3f2fd 100%); }
+
+  .final-rainbow { font-size: clamp(80px, 22vw, 150px); animation: float 3s ease-in-out infinite; line-height: 1; margin-bottom: 8px; }
+
+  .final-title { font-size: clamp(26px, 7vw, 48px); font-weight: 900; color: #333; text-align: center; margin-bottom: 4px; }
+  .final-subtitle { font-size: clamp(15px, 3.5vw, 21px); color: #555; text-align: center; margin-bottom: 16px; }
+
+  .color-review {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+    margin-bottom: 20px;
+  }
+  .color-chip {
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-size: clamp(14px, 3.5vw, 18px);
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.25);
+    animation: pop-in 0.4s ease both;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.18);
+  }
+
+  .final-btns { display: flex; gap: 16px; flex-wrap: wrap; justify-content: center; }
+
+  /* ── FREE PLAY SCREEN ── */
+  #freeplay-screen { background: linear-gradient(160deg, #f3e5f5 0%, #e8f5e9 100%); gap: 16px; }
+  .fp-title { font-size: clamp(22px, 6vw, 36px); font-weight: 900; color: #333; }
+  .fp-color-btns { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; max-width: 480px; }
+  .fp-color-btn {
+    border: none; border-radius: 50px;
+    padding: 12px 24px;
+    font-size: clamp(16px, 4vw, 22px);
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.12s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .fp-color-btn:active { transform: scale(0.93); }
+
+  .fp-display {
+    background: rgba(255,255,255,0.7);
+    border-radius: 24px;
+    padding: 20px 24px;
+    width: 100%; max-width: 480px;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    box-shadow: var(--shadow);
+  }
+  .fp-color-name { font-size: clamp(24px, 6vw, 38px); font-weight: 900; }
+  .fp-objects { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .fp-obj { font-size: clamp(40px, 12vw, 64px); text-align: center; line-height: 1; }
+  .fp-obj span { font-size: 12px; display: block; font-weight: 700; color: #444; }
+
+  /* ── FLOATING PARTICLES ── */
+  .particles { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 200; }
+  .particle {
+    position: absolute;
+    font-size: 28px;
+    animation: fall 2.5s ease-in forwards;
+    opacity: 0;
+  }
+  @keyframes fall {
+    0%   { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); }
+    80%  { opacity: 1; }
+    100% { opacity: 0; transform: translateY(60vh) rotate(360deg) scale(0.5); }
+  }
+
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50%       { transform: translateY(-10px); }
+  }
+
+  @keyframes pop-in {
+    0%   { transform: scale(0); opacity: 0; }
+    70%  { transform: scale(1.15); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* Mute toggle */
+  .mute-btn {
+    position: fixed; top: 14px; right: 14px;
+    background: rgba(255,255,255,0.8);
+    border: none; border-radius: 50%;
+    width: 44px; height: 44px;
+    font-size: 22px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Home btn */
+  .home-btn {
+    position: fixed; top: 14px; left: 14px;
+    background: rgba(255,255,255,0.8);
+    border: none; border-radius: 50%;
+    width: 44px; height: 44px;
+    font-size: 22px;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    z-index: 50;
+    display: flex; align-items: center; justify-content: center;
+    -webkit-tap-highlight-color: transparent;
+  }
+</style>
+</head>
+<body>
+
+<!-- Mute toggle (global) -->
+<button class="mute-btn" id="mute-btn" title="Mute/Unmute">🔊</button>
+<button class="home-btn" id="home-btn" title="Back to start" style="display:none">🏠</button>
+
+<!-- Confetti layer -->
+<div class="particles" id="particles"></div>
+
+<!-- ════════════════════════════ START SCREEN ════════════════════════════ -->
+<div class="screen" id="start-screen">
+  <div class="start-rainbow">🌈</div>
+  <div class="title">Rainbow Color Friends</div>
+  <div class="subtitle">Let's make a rainbow!</div>
+  <button class="btn" id="start-btn">▶ Start</button>
+  <div class="parent-tip" style="margin-top:24px; max-width:360px;">
+    <strong>For parents:</strong> You tap — your child watches, listens, and points!
+    Narrate aloud as you play. Short sessions (3–7 min) work best.
+  </div>
+</div>
+
+<!-- ════════════════════════════ GAME SCREEN ════════════════════════════ -->
+<div class="screen hidden" id="game-screen">
+  <!-- Rainbow progress -->
+  <div class="rainbow-bar" id="rainbow-bar"></div>
+
+  <!-- Color prompt -->
+  <div class="color-prompt-wrap">
+    <div class="prompt-label">Find something…</div>
+    <div class="color-card" id="color-card">
+      <div class="color-name" id="color-name">Red</div>
+    </div>
+  </div>
+
+  <!-- Object choices -->
+  <div class="choices" id="choices"></div>
+
+  <!-- Feedback banner -->
+  <div class="feedback-banner" id="feedback-banner" style="background:#aaa;">
+    Find something red!
+  </div>
+
+  <!-- Parent tip -->
+  <div class="parent-tip" id="parent-tip"></div>
+
+  <!-- Next button -->
+  <button class="btn green-btn" id="next-btn">Next Color →</button>
+</div>
+
+<!-- ════════════════════════════ RECAP OVERLAY ════════════════════════════ -->
+<div id="recap-overlay">
+  <div class="recap-card">
+    <div class="recap-emoji" id="recap-emoji">🍎</div>
+    <div class="recap-title" id="recap-title">Red Apple!</div>
+    <div class="recap-vocab" id="recap-vocab"></div>
+    <div class="recap-tip" id="recap-tip"></div>
+    <button class="btn green-btn" id="recap-next-btn">Next Color →</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════ FINAL SCREEN ════════════════════════════ -->
+<div class="screen hidden" id="final-screen">
+  <div class="final-rainbow">🌈</div>
+  <div class="final-title">We made a rainbow!</div>
+  <div class="final-subtitle">You found all the colors! 🎉</div>
+  <div class="color-review" id="color-review"></div>
+  <div class="parent-tip" style="max-width:400px; margin-bottom:20px;">
+    <strong>Ask your child:</strong> "Which color is your favorite? Can you say all the colors?"
+  </div>
+  <div class="final-btns">
+    <button class="btn" id="play-again-btn">▶ Play Again</button>
+    <button class="btn orange-btn" id="freeplay-btn">🎨 Free Play</button>
+  </div>
+</div>
+
+<!-- ════════════════════════════ FREE PLAY SCREEN ════════════════════════════ -->
+<div class="screen hidden" id="freeplay-screen">
+  <div class="fp-title">🎨 Free Play</div>
+  <div class="parent-tip" style="max-width:420px;">
+    <strong>Tap a color</strong> to explore! Say the color and objects aloud with your child.
+  </div>
+  <div class="fp-color-btns" id="fp-color-btns"></div>
+  <div class="fp-display" id="fp-display" style="display:none">
+    <div class="fp-color-name" id="fp-color-name"></div>
+    <div class="fp-objects" id="fp-objects"></div>
+  </div>
+  <button class="btn" id="fp-done-btn" style="margin-top:8px">✅ Done</button>
+</div>
+
+<script>
+/* ─────────────────────────────────────────
+   DATA
+───────────────────────────────────────── */
+const COLORS = [
+  {
+    id: 'red', name: 'Red', hex: '#E53935',
+    prompt: 'Find something red!',
+    successLine: 'Red {object}! The rainbow gets red!',
+    retryLine: 'That is {color}. Let\'s find red.',
+    parentBefore: '👆 Ask your child to point to the red one first.',
+    parentAfter: 'Repeat: "Red {object}." Ask: "Can you say red?"',
+    objects: [
+      { id:'apple',     emoji:'🍎', name:'Apple',     phrase:'Red apple' },
+      { id:'strawberry',emoji:'🍓', name:'Strawberry',phrase:'Red strawberry' },
+      { id:'firetruck', emoji:'🚒', name:'Fire Truck', phrase:'Red fire truck' },
+      { id:'heart',     emoji:'❤️', name:'Heart',     phrase:'Red heart' },
+    ],
+    recap: [
+      { emoji:'🍎', name:'Apple' },
+      { emoji:'🍓', name:'Strawberry' },
+      { emoji:'🚒', name:'Fire Truck' },
+    ],
+    recapTip: 'Say: "Red apple. Red strawberry. Red fire truck. Can you say red?"'
+  },
+  {
+    id: 'orange', name: 'Orange', hex: '#FB8C00',
+    prompt: 'Find something orange!',
+    successLine: 'Orange {object}! The rainbow gets orange!',
+    retryLine: 'That is {color}. Let\'s find orange.',
+    parentBefore: '👆 Ask your child to point to the orange one.',
+    parentAfter: 'Repeat: "Orange {object}." Ask: "Can you say orange?"',
+    objects: [
+      { id:'carrot',  emoji:'🥕', name:'Carrot',  phrase:'Orange carrot' },
+      { id:'pumpkin', emoji:'🎃', name:'Pumpkin',  phrase:'Orange pumpkin' },
+      { id:'orange',  emoji:'🍊', name:'Orange',   phrase:'Orange orange' },
+      { id:'tiger',   emoji:'🐯', name:'Tiger',    phrase:'Orange tiger' },
+    ],
+    recap: [
+      { emoji:'🥕', name:'Carrot' },
+      { emoji:'🎃', name:'Pumpkin' },
+      { emoji:'🍊', name:'Orange' },
+    ],
+    recapTip: 'Say: "Orange carrot. Orange pumpkin. Orange orange!" Can you say orange?'
+  },
+  {
+    id: 'yellow', name: 'Yellow', hex: '#F9A825',
+    prompt: 'Find something yellow!',
+    successLine: 'Yellow {object}! The rainbow gets yellow!',
+    retryLine: 'That is {color}. Let\'s find yellow.',
+    parentBefore: '👆 Ask your child to find the yellow one.',
+    parentAfter: 'Repeat: "Yellow {object}." Ask: "Can you say yellow?"',
+    objects: [
+      { id:'sun',    emoji:'☀️', name:'Sun',    phrase:'Yellow sun' },
+      { id:'banana', emoji:'🍌', name:'Banana', phrase:'Yellow banana' },
+      { id:'duck',   emoji:'🐥', name:'Duck',   phrase:'Yellow duck' },
+      { id:'star',   emoji:'⭐', name:'Star',   phrase:'Yellow star' },
+    ],
+    recap: [
+      { emoji:'☀️', name:'Sun' },
+      { emoji:'🍌', name:'Banana' },
+      { emoji:'🐥', name:'Duck' },
+    ],
+    recapTip: 'Say: "Yellow sun. Yellow banana. Yellow duck." Can you say yellow?'
+  },
+  {
+    id: 'green', name: 'Green', hex: '#43A047',
+    prompt: 'Find something green!',
+    successLine: 'Green {object}! The rainbow gets green!',
+    retryLine: 'That is {color}. Let\'s find green.',
+    parentBefore: '👆 Ask your child to point to the green one.',
+    parentAfter: 'Repeat: "Green {object}." Ask: "Can you say green?"',
+    objects: [
+      { id:'frog',     emoji:'🐸', name:'Frog',    phrase:'Green frog' },
+      { id:'leaf',     emoji:'🌿', name:'Leaf',    phrase:'Green leaf' },
+      { id:'broccoli', emoji:'🥦', name:'Broccoli',phrase:'Green broccoli' },
+      { id:'turtle',   emoji:'🐢', name:'Turtle',  phrase:'Green turtle' },
+    ],
+    recap: [
+      { emoji:'🐸', name:'Frog' },
+      { emoji:'🌿', name:'Leaf' },
+      { emoji:'🥦', name:'Broccoli' },
+    ],
+    recapTip: 'Say: "Green frog. Green leaf. Green broccoli." Can you say green?'
+  },
+  {
+    id: 'blue', name: 'Blue', hex: '#1E88E5',
+    prompt: 'Find something blue!',
+    successLine: 'Blue {object}! The rainbow gets blue!',
+    retryLine: 'That is {color}. Let\'s find blue.',
+    parentBefore: '👆 Ask your child to find the blue one.',
+    parentAfter: 'Repeat: "Blue {object}." Ask: "Can you say blue?"',
+    objects: [
+      { id:'ball',  emoji:'🔵', name:'Ball',      phrase:'Blue ball' },
+      { id:'fish',  emoji:'🐟', name:'Fish',      phrase:'Blue fish' },
+      { id:'car',   emoji:'🚙', name:'Car',       phrase:'Blue car' },
+      { id:'whale', emoji:'🐳', name:'Whale',     phrase:'Blue whale' },
+    ],
+    recap: [
+      { emoji:'🔵', name:'Ball' },
+      { emoji:'🐟', name:'Fish' },
+      { emoji:'🚙', name:'Car' },
+    ],
+    recapTip: 'Say: "Blue ball. Blue fish. Blue car." Can you say blue?'
+  },
+  {
+    id: 'purple', name: 'Purple', hex: '#8E24AA',
+    prompt: 'Find something purple!',
+    successLine: 'Purple {object}! The rainbow gets purple!',
+    retryLine: 'That is {color}. Let\'s find purple.',
+    parentBefore: '👆 Ask your child to point to the purple one.',
+    parentAfter: 'Repeat: "Purple {object}." Ask: "Can you say purple?"',
+    objects: [
+      { id:'grape',   emoji:'🍇', name:'Grape',   phrase:'Purple grape' },
+      { id:'flower',  emoji:'💜', name:'Flower',  phrase:'Purple flower' },
+      { id:'balloon', emoji:'🟣', name:'Balloon', phrase:'Purple balloon' },
+      { id:'eggplant',emoji:'🍆', name:'Eggplant',phrase:'Purple eggplant' },
+    ],
+    recap: [
+      { emoji:'🍇', name:'Grape' },
+      { emoji:'💜', name:'Flower' },
+      { emoji:'🟣', name:'Balloon' },
+    ],
+    recapTip: 'Say: "Purple grape. Purple flower. Purple balloon." Can you say purple?'
+  },
+];
+
+// Pre-defined round choices per the spec
+const ROUND_CHOICES = [
+  // [correct-object-id, distractor1-colorIndex-objectIndex, distractor2-colorIndex-objectIndex]
+  // Red round: apple, yellow duck, blue ball
+  { colorIdx:0, correctObj:0, distractors:[{c:2,o:2},{c:4,o:0}] },
+  // Orange round: carrot, green frog, purple balloon
+  { colorIdx:1, correctObj:0, distractors:[{c:3,o:0},{c:5,o:2}] },
+  // Yellow round: sun, red strawberry, blue fish
+  { colorIdx:2, correctObj:0, distractors:[{c:0,o:1},{c:4,o:1}] },
+  // Green round: frog, orange pumpkin, purple grape
+  { colorIdx:3, correctObj:0, distractors:[{c:1,o:1},{c:5,o:0}] },
+  // Blue round: ball, yellow banana, red fire truck
+  { colorIdx:4, correctObj:0, distractors:[{c:2,o:1},{c:0,o:2}] },
+  // Purple round: grape, green leaf, orange tiger
+  { colorIdx:5, correctObj:0, distractors:[{c:3,o:1},{c:1,o:3}] },
+];
+
+/* ─────────────────────────────────────────
+   STATE
+───────────────────────────────────────── */
+let currentRound = 0;
+let completedColors = [];
+let muted = false;
+let locked = false; // prevent double-tap
+let synth = window.speechSynthesis;
+
+/* ─────────────────────────────────────────
+   UTILS
+───────────────────────────────────────── */
+function $(id) { return document.getElementById(id); }
+
+function showScreen(id) {
+  ['start-screen','game-screen','final-screen','freeplay-screen'].forEach(s => {
+    $(s).classList.toggle('hidden', s !== id);
+  });
+  $('home-btn').style.display = (id === 'start-screen') ? 'none' : 'flex';
+}
+
+function speak(text) {
+  if (muted || !synth) return;
+  synth.cancel();
+  const utt = new SpeechSynthesisUtterance(text);
+  utt.rate = 0.85;
+  utt.pitch = 1.1;
+  synth.speak(utt);
+}
+
+function playTone(type) {
+  if (muted) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain); gain.connect(ctx.destination);
+    if (type === 'correct') {
+      osc.frequency.setValueAtTime(523, ctx.currentTime);
+      osc.frequency.setValueAtTime(659, ctx.currentTime + 0.12);
+      osc.frequency.setValueAtTime(784, ctx.currentTime + 0.24);
+      gain.gain.setValueAtTime(0.3, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.7);
+      osc.start(); osc.stop(ctx.currentTime + 0.7);
+    } else if (type === 'wrong') {
+      osc.frequency.setValueAtTime(350, ctx.currentTime);
+      osc.frequency.setValueAtTime(300, ctx.currentTime + 0.15);
+      gain.gain.setValueAtTime(0.2, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+      osc.start(); osc.stop(ctx.currentTime + 0.4);
+    } else if (type === 'fanfare') {
+      const notes = [523,659,784,1047];
+      notes.forEach((freq, i) => {
+        const o2 = ctx.createOscillator();
+        const g2 = ctx.createGain();
+        o2.connect(g2); g2.connect(ctx.destination);
+        o2.frequency.value = freq;
+        g2.gain.setValueAtTime(0.25, ctx.currentTime + i*0.18);
+        g2.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i*0.18 + 0.4);
+        o2.start(ctx.currentTime + i*0.18);
+        o2.stop(ctx.currentTime + i*0.18 + 0.4);
+      });
+    }
+  } catch(e) {}
+}
+
+function launchConfetti(x, y) {
+  const emojis = ['🌟','✨','🎉','🎊','⭐','💫','🌈'];
+  const container = $('particles');
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+    p.style.left = (x + (Math.random()-0.5)*120) + 'px';
+    p.style.top  = (y - 20) + 'px';
+    p.style.animationDelay = (Math.random()*0.3) + 's';
+    p.style.fontSize = (20 + Math.random()*20) + 'px';
+    container.appendChild(p);
+    setTimeout(()=>p.remove(), 3000);
+  }
+}
+
+/* ─────────────────────────────────────────
+   RAINBOW BAR
+───────────────────────────────────────── */
+function buildRainbowBar() {
+  const bar = $('rainbow-bar');
+  bar.innerHTML = '';
+  COLORS.forEach((c, i) => {
+    const band = document.createElement('div');
+    band.className = 'rainbow-band';
+    band.id = 'band-' + c.id;
+    if (completedColors.includes(c.id)) {
+      band.style.background = c.hex;
+      band.classList.add('done');
+    } else if (i === currentRound) {
+      band.classList.add('active');
+    }
+    bar.appendChild(band);
+  });
+}
+
+function fillBand(colorId, hex) {
+  const band = $('band-' + colorId);
+  if (!band) return;
+  band.classList.remove('active');
+  band.style.background = hex;
+  band.classList.add('done');
+  band.style.animation = 'pop-in 0.4s ease';
+}
+
+/* ─────────────────────────────────────────
+   GAME LOGIC
+───────────────────────────────────────── */
+function startGame() {
+  currentRound = 0;
+  completedColors = [];
+  loadRound(currentRound);
+  showScreen('game-screen');
+}
+
+function loadRound(idx) {
+  locked = false;
+  $('next-btn').classList.remove('visible');
+  const spec = ROUND_CHOICES[idx];
+  const colorData = COLORS[spec.colorIdx];
+
+  // Update color card
+  $('color-card').style.background = colorData.hex;
+  $('color-name').textContent = colorData.name;
+
+  // Update feedback banner
+  const fb = $('feedback-banner');
+  fb.style.background = colorData.hex;
+  fb.textContent = colorData.prompt;
+
+  // Parent tip
+  $('parent-tip').innerHTML = `<strong>Parent tip:</strong> ${colorData.parentBefore}`;
+
+  // Build choices
+  const correctObj = colorData.objects[spec.correctObj];
+  const d1 = COLORS[spec.distractors[0].c].objects[spec.distractors[0].o];
+  const d2 = COLORS[spec.distractors[1].c].objects[spec.distractors[1].o];
+  const choicesList = shuffle([
+    { obj: correctObj, colorData: colorData, isCorrect: true },
+    { obj: d1,         colorData: COLORS[spec.distractors[0].c], isCorrect: false },
+    { obj: d2,         colorData: COLORS[spec.distractors[1].c], isCorrect: false },
+  ]);
+
+  const choicesEl = $('choices');
+  choicesEl.innerHTML = '';
+  choicesList.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'choice-card';
+    card.innerHTML = `
+      <div class="choice-emoji">${item.obj.emoji}</div>
+      <div class="choice-label">${item.obj.name}</div>
+    `;
+    card.style.borderColor = 'transparent';
+    card.addEventListener('click', (e) => onChoiceTap(e, item, card, colorData));
+    choicesEl.appendChild(card);
+  });
+
+  // Build rainbow bar
+  buildRainbowBar();
+
+  // Speak prompt
+  setTimeout(() => speak(colorData.prompt), 300);
+}
+
+function onChoiceTap(e, item, card, colorData) {
+  if (locked) return;
+
+  if (item.isCorrect) {
+    locked = true;
+    playTone('correct');
+
+    card.classList.add('correct');
+    card.style.borderColor = '#43A047';
+
+    const successText = colorData.successLine
+      .replace('{object}', item.obj.name.toLowerCase());
+    $('feedback-banner').textContent = successText;
+    $('feedback-banner').style.background = '#43A047';
+    speak(successText);
+
+    // Get tap position for confetti
+    const rect = card.getBoundingClientRect();
+    const cx = rect.left + rect.width/2;
+    const cy = rect.top + rect.height/2;
+
+    setTimeout(() => {
+      fillBand(colorData.id, colorData.hex);
+      launchConfetti(cx, cy);
+      completedColors.push(colorData.id);
+    }, 600);
+
+    setTimeout(() => showRecap(colorData, item.obj), 1200);
+
+  } else {
+    // Wrong — gentle shake
+    playTone('wrong');
+    card.classList.add('wrong');
+    setTimeout(()=>card.classList.remove('wrong'), 500);
+
+    const retryText = colorData.retryLine
+      .replace('{color}', item.colorData.name.toLowerCase());
+    $('feedback-banner').textContent = retryText;
+    $('feedback-banner').style.background = '#F57C00';
+    speak(retryText);
+  }
+}
+
+function showRecap(colorData, chosenObj) {
+  $('recap-emoji').textContent = chosenObj.emoji;
+  $('recap-title').style.color = colorData.hex;
+  $('recap-title').textContent = chosenObj.phrase;
+
+  const vocabEl = $('recap-vocab');
+  vocabEl.innerHTML = '';
+  colorData.recap.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'recap-item';
+    div.innerHTML = `${item.emoji}<span>${item.name}</span>`;
+    vocabEl.appendChild(div);
+  });
+
+  $('recap-tip').textContent = colorData.recapTip;
+  $('recap-overlay').classList.add('show');
+  speak(chosenObj.phrase);
+}
+
+function closeRecap() {
+  $('recap-overlay').classList.remove('show');
+  currentRound++;
+  if (currentRound >= COLORS.length) {
+    showFinal();
+  } else {
+    loadRound(currentRound);
+  }
+}
+
+function showFinal() {
+  showScreen('final-screen');
+  playTone('fanfare');
+  launchConfetti(window.innerWidth/2, window.innerHeight/3);
+  setTimeout(()=>launchConfetti(window.innerWidth/3, window.innerHeight/2), 300);
+  setTimeout(()=>launchConfetti(window.innerWidth*2/3, window.innerHeight/2), 600);
+
+  const review = $('color-review');
+  review.innerHTML = '';
+  COLORS.forEach((c, i) => {
+    const chip = document.createElement('div');
+    chip.className = 'color-chip';
+    chip.style.background = c.hex;
+    chip.style.animationDelay = (i * 0.15) + 's';
+    chip.textContent = c.name;
+    review.appendChild(chip);
+  });
+
+  speak('We made a rainbow! Red, orange, yellow, green, blue, purple!');
+}
+
+/* ─────────────────────────────────────────
+   FREE PLAY
+───────────────────────────────────────── */
+function initFreePlay() {
+  showScreen('freeplay-screen');
+
+  const btnsEl = $('fp-color-btns');
+  btnsEl.innerHTML = '';
+  $('fp-display').style.display = 'none';
+
+  COLORS.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'fp-color-btn';
+    btn.style.background = c.hex;
+    btn.textContent = c.name;
+    btn.addEventListener('click', () => showFreePlayColor(c));
+    btnsEl.appendChild(btn);
+  });
+}
+
+function showFreePlayColor(colorData) {
+  $('fp-display').style.display = 'flex';
+  $('fp-color-name').textContent = colorData.name;
+  $('fp-color-name').style.color = colorData.hex;
+
+  const objs = $('fp-objects');
+  objs.innerHTML = '';
+  colorData.objects.slice(0,4).forEach(obj => {
+    const div = document.createElement('div');
+    div.className = 'fp-obj';
+    div.innerHTML = `${obj.emoji}<span>${obj.name}</span>`;
+    objs.appendChild(div);
+  });
+
+  const phrase = colorData.objects.slice(0,3).map(o=>o.phrase).join('. ');
+  speak(phrase);
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length-1; i>0; i--) {
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+/* ─────────────────────────────────────────
+   EVENTS
+───────────────────────────────────────── */
+$('start-btn').addEventListener('click', startGame);
+
+$('next-btn').addEventListener('click', closeRecap);
+$('recap-next-btn').addEventListener('click', closeRecap);
+
+$('play-again-btn').addEventListener('click', startGame);
+$('freeplay-btn').addEventListener('click', initFreePlay);
+
+$('fp-done-btn').addEventListener('click', () => showScreen('final-screen'));
+
+$('home-btn').addEventListener('click', () => {
+  synth && synth.cancel();
+  $('recap-overlay').classList.remove('show');
+  showScreen('start-screen');
+});
+
+$('mute-btn').addEventListener('click', () => {
+  muted = !muted;
+  if (muted && synth) synth.cancel();
+  $('mute-btn').textContent = muted ? '🔇' : '🔊';
+});
+</script>
+</body>
+</html>
